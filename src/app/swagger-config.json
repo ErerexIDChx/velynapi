@@ -175,36 +175,50 @@
     }
   }
 }, 
-    "/api/tools/Carbonfyv1": {
-      "post": {
-        "tags": ["Tools"],
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "type": "object",
-                "properties": {
-                  "text": {
-                    "type": "string",
-                    "default": "hallo wirr"
-                  }
-                },
-                "required": ["text"]
+"/api/tools/Carbonfyv1": {
+  "post": {
+    "tags": ["Tools"],
+    "summary": "Generate code image with Carbon",
+    "requestBody": {
+      "required": true,
+      "content": {
+        "application/json": {
+          "schema": {
+            "type": "object",
+            "properties": {
+              "text": {
+                "type": "string"
               }
-            }
-          }
-        },
-        "responses": {
-          "200": {
-            "description": "Success"
-          },
-          "401": {
-            "description": "Unauthorized"
+            },
+            "required": ["text"]
           }
         }
       }
     },
+    "responses": {
+      "200": {
+        "description": "Successful image generation",
+        "content": {
+          "image/png": {
+            "schema": {
+              "type": "string",
+              "format": "binary"
+            }
+          }
+        }
+      },
+      "400": {
+        "description": "Invalid input"
+      },
+      "405": {
+        "description": "Method Not Allowed"
+      },
+      "500": {
+        "description": "Internal Server Error"
+      }
+    }
+  }
+}, 
     "/api/tools/subfinder": {
       "get": {
         "tags": ["Tools"],
@@ -336,7 +350,6 @@
   "/api/tools/remini": {
     "get": {
       "tags": ["Tools"],
-      "summary": "Meningkatkan kualitas gambar menggunakan AI Remini",
       "parameters": [
         {
           "name": "url",
@@ -377,10 +390,84 @@
     }
   }
 },
+"/api/tools/upscale": {
+  "get": {
+    "tags": ["Tools"],
+    "parameters": [
+      {
+        "name": "url",
+        "in": "query",
+        "schema": {
+          "type": "string",
+          "format": "uri"
+        },
+        "required": true,
+        "description": "URL gambar yang akan ditingkatkan resolusinya (format: jpg, jpeg, png, webp, gif)"
+      }
+    ],
+    "responses": {
+      "200": {
+        "description": "Gambar berhasil ditingkatkan ke resolusi HD",
+        "content": {
+          "image/png": {
+            "schema": {
+              "type": "string",
+              "format": "binary"
+            }
+          }
+        }
+      },
+      "400": {
+        "description": "Bad Request - Parameter 'url' tidak valid atau kosong",
+        "content": {
+          "application/json": {
+            "schema": {
+              "type": "object",
+              "properties": {
+                "status": { "type": "boolean" },
+                "creator": { "type": "string" },
+                "error": { "type": "string" }
+              }
+            }
+          }
+        }
+      },
+      "401": {
+        "description": "Unauthorized - API Key diperlukan",
+        "content": {
+          "application/json": {
+            "schema": {
+              "type": "object",
+              "properties": {
+                "status": { "type": "boolean" },
+                "creator": { "type": "string" },
+                "error": { "type": "string" }
+              }
+            }
+          }
+        }
+      },
+      "500": {
+        "description": "Internal Server Error - Terjadi kesalahan pada server",
+        "content": {
+          "application/json": {
+            "schema": {
+              "type": "object",
+              "properties": {
+                "status": { "type": "boolean" },
+                "creator": { "type": "string" },
+                "error": { "type": "string" }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}, 
 "/api/tools/tulisbuku": {
   "get": {
     "tags": ["Tools"],
-    "summary": "Membuat gambar buku tulis dengan teks yang diberikan",
     "parameters": [
       {
         "name": "prompt",
@@ -455,7 +542,6 @@
 "/api/tools/removebg": {
   "get": {
     "tags": ["Tools"],
-    "summary": "Menghapus latar belakang gambar menggunakan AI",
     "security": [
           {
             "ApiKeyAuth": []
@@ -513,11 +599,64 @@
         }
       }
   },
-  "/api/tools/quotes": {
+"/api/ai/tozombie": {
+  "get": {
+    "tags": ["Tools", "AI Generator"],
+    "security": [
+      {
+        "ApiKeyAuth": []
+      }
+    ],
+    "parameters": [
+      {
+        "name": "url",
+        "in": "query",
+        "schema": {
+          "type": "string"
+        },
+        "required": true,
+        "description": "URL gambar yang akan dikonversi menjadi zombie"
+      },
+      {
+        "name": "apikey",
+        "in": "query",
+        "schema": {
+          "type": "string"
+        },
+        "required": true,
+        "description": "API key untuk otorisasi"
+      }
+    ],
+    "responses": {
+      "200": {
+        "description": "Success",
+        "content": {
+          "image/png": {
+            "schema": {
+              "type": "string",
+              "format": "binary"
+            }
+          }
+        }
+      },
+      "400": {
+        "description": "Bad Request - Parameter 'url' tidak boleh kosong"
+      },
+      "401": {
+        "description": "Unauthorized - API Key tidak valid atau tidak diberikan"
+      },
+      "403": {
+        "description": "Forbidden - API Key tidak memiliki akses"
+      },
+      "500": {
+        "description": "Internal Server Error"
+      }
+    }
+  }
+}, 
+"/api/tools/quotes": {
   "get": {
     "tags": ["Tools"],
-    "summary": "Get a random quote",
-    "description": "Fetches a random quote from quotes",
     "responses": {
       "200": {
         "description": "Success",
@@ -623,7 +762,7 @@
     }
   }
 }, 
-  "/api/maker/brat": {
+"/api/maker/brat": {
   "get": {
     "tags": ["Maker"],
     "security": [
@@ -693,7 +832,72 @@
     }
   }
 },
-    "/api/maker/ttp": {
+"/api/maker/sertifikatTolol": {
+  "get": {
+    "tags": ["Maker"],
+    "security": [
+      {
+        "ApiKeyAuth": []
+      }
+    ],
+    "parameters": [
+      {
+        "name": "text",
+        "in": "query",
+        "schema": {
+          "type": "string"
+        },
+        "required": true,
+        "description": "Teks yang akan dimasukkan ke dalam sertifikatTolol."
+      },
+      {
+        "name": "apikey",
+        "in": "query",
+        "schema": {
+          "type": "string"
+        },
+        "required": true,
+        "description": "API key yang diperlukan untuk akses."
+      }
+    ],
+    "responses": {
+      "200": {
+        "description": "Berhasil menghasilkan gambar sertifikat",
+        "content": {
+          "application/json": {
+            "schema": {
+              "type": "object",
+              "properties": {
+                "status": { "type": "boolean" },
+                "creator": { "type": "string" },
+                "data": {
+                  "type": "object",
+                  "properties": {
+                    "text": { "type": "string" },
+                    "image": { "type": "string", "format": "uri" }
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "400": {
+        "description": "Bad Request - Parameter 'text' wajib diisi"
+      },
+      "401": {
+        "description": "Unauthorized - API Key tidak valid atau tidak diberikan"
+      },
+      "403": {
+        "description": "Forbidden - API Key tidak memiliki akses"
+      },
+      "500": {
+        "description": "Internal Server Error"
+      }
+    }
+  }
+}, 
+"/api/maker/ttp": {
   "get": {
     "tags": ["Maker"],
     "summary": "Membuat teks menjadi gambar dengan efek transparan",
@@ -1322,6 +1526,167 @@
     }
   }
 }, 
+"/api/search/komiku": {
+  "get": {
+    "tags": ["Search"],
+    "parameters": [
+      {
+        "name": "title",
+        "in": "query",
+        "schema": { "type": "string" },
+        "required": true,
+        "description": "Masukan Judul manga yang ingin dicari"
+      }
+    ],
+    "responses": {
+      "200": {
+        "description": "Success",
+        "content": {
+          "application/json": {
+            "schema": {
+              "type": "object",
+              "properties": {
+                "status": { "type": "boolean" },
+                "creator": { "type": "string" },
+                "data": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "title": { "type": "string" },
+                      "link": { "type": "string", "format": "uri" },
+                      "thumb": { "type": "string", "format": "uri" },
+                      "type": { "type": "string" },
+                      "genre": { "type": "string" },
+                      "description": { "type": "string" },
+                      "firstChp": {
+                        "type": "object",
+                        "properties": {
+                          "link": { "type": "string", "format": "uri" },
+                          "title": { "type": "string" }
+                        }
+                      },
+                      "lastChp": {
+                        "type": "object",
+                        "properties": {
+                          "link": { "type": "string", "format": "uri" },
+                          "title": { "type": "string" }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "400": {
+        "description": "Bad Request - Parameter 'title' tidak boleh kosong",
+        "content": {
+          "application/json": {
+            "schema": {
+              "type": "object",
+              "properties": {
+                "status": { "type": "boolean" },
+                "creator": { "type": "string" },
+                "error": { "type": "string" }
+              }
+            }
+          }
+        }
+      },
+      "500": {
+        "description": "Internal Server Error - Terjadi kesalahan pada server",
+        "content": {
+          "application/json": {
+            "schema": {
+              "type": "object",
+              "properties": {
+                "status": { "type": "boolean" },
+                "creator": { "type": "string" },
+                "error": { "type": "string" }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}, 
+  "/api/search/komikuChapter": {
+    "get": {
+      "tags": ["Search"],
+      "parameters": [
+        {
+          "name": "link",
+          "in": "query",
+          "schema": { "type": "string" },
+          "required": true,
+          "description": "URL halaman komik untuk mencari chapter"
+        }
+      ],
+      "responses": {
+        "200": {
+          "description": "Success - Data chapter komik ditemukan",
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "status": { "type": "boolean" },
+                  "creator": { "type": "string" },
+                  "data": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "title": { "type": "string" },
+                        "uploaded": { "type": "string", "format": "date-time" },
+                        "url": { "type": "string", "format": "uri" },
+                        "img": { "type": "string", "format": "uri" },
+                        "description": { "type": "string" }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "400": {
+          "description": "Bad Request - Parameter 'link' tidak boleh kosong",
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "status": { "type": "boolean" },
+                  "creator": { "type": "string" },
+                  "error": { "type": "string" }
+                }
+              }
+            }
+          }
+        },
+        "500": {
+          "description": "Internal Server Error - Terjadi kesalahan pada server",
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "status": { "type": "boolean" },
+                  "creator": { "type": "string" },
+                  "error": { "type": "string" }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  }, 
 "/api/search/imdb": {
   "get": {
     "tags": ["Search"],
@@ -2338,28 +2703,121 @@
     }
   }
 }, 
-     "/api/ai/simi": {
-      "get": {
-        "tags": ["Chat AI"],
-        "parameters": [
-          {
-            "name": "prompt",
-            "in": "query",
+"/api/ai/google": {
+  "get": {
+    "tags": ["Chat AI"], 
+    "parameters": [
+      {
+        "name": "prompt",
+        "in": "query",
+        "description": "Pertanyaan atau perintah yang akan dikirim ke AI Google",
+        "required": true,
+        "schema": {
+          "type": "string"
+        }
+      }
+    ],
+    "responses": {
+      "200": {
+        "description": "Berhasil mendapatkan respons AI",
+        "content": {
+          "application/json": {
             "schema": {
-              "type": "string"
+              "type": "object",
+              "properties": {
+                "status": { "type": "boolean" },
+                "creator": { "type": "string" },
+                "data": { "type": "string" }
+              }
             }
           }
-        ],
-        "responses": {
-          "200": {
-            "description": "Success"
-          },
-          "401": {
-            "description": "Unauthorized"
+        }
+      },
+      "400": {
+        "description": "Kesalahan parameter (prompt tidak diberikan)",
+        "content": {
+          "application/json": {
+            "schema": {
+              "type": "object",
+              "properties": {
+                "status": { "type": "boolean" },
+                "creator": { "type": "string" },
+                "error": { "type": "string" }
+              }
+            }
+          }
+        }
+      },
+      "401": {
+        "description": "Unauthorized - API Key tidak valid atau tidak disediakan"
+      },
+      "500": {
+        "description": "Kesalahan server internal",
+        "content": {
+          "application/json": {
+            "schema": {
+              "type": "object",
+              "properties": {
+                "status": { "type": "boolean" },
+                "creator": { "type": "string" },
+                "error": { "type": "string" }
+              }
+            }
           }
         }
       }
-    },  
+    }
+  }
+}, 
+"/api/ai/gpt4o": {
+  "get": {
+    "tags": ["Chat AI"],
+    "parameters": [
+      {
+        "name": "prompt",
+        "in": "query",
+        "required": true,
+        "schema": {
+          "type": "string"
+        },
+        "description": "The prompt or message to send to the GPT-4o AI model"
+      }
+    ],
+    "responses": {
+      "200": {
+        "description": "Successful AI response",
+        "content": {
+          "application/json": {
+            "schema": {
+              "type": "object",
+              "properties": {
+                "status": {
+                  "type": "boolean"
+                },
+                "creator": {
+                  "type": "string"
+                },
+                "data": {
+                  "type": "object",
+                  "description": "The full response object from GPT-4o"
+                }
+              }
+            }
+          }
+        }
+      },
+      "400": {
+        "description": "Invalid input - 'text' query parameter is required"
+      },
+      "405": {
+        "description": "Method Not Allowed - only GET is supported"
+      },
+      "500": {
+        "description": "Internal Server Error"
+      }
+    }
+  }
+}, 
   "/api/ai/saanviAI": {
     "get": {
       "tags": ["Chat AI"],
